@@ -1,0 +1,3 @@
+{"seq":1,"latest":{"code":15,"name":"2.4","page":"https://ahmedsayed-sd-prices.github.io/sari3/app.html","sha":"20fc595e9ae62398f8f9ddee4ceedd824fef6a1d3aa18431cdecbb0d9263b2f9","notes":["اقرأ التطبيق كله وخريطة الشاشات","صورة حقيقية لكل شاشة جديدة","تحديث من داخل التطبيق"]},"news":"","relay":"","banks":[],"syn":{}}
+--SIG--
+MEUCIQDKC4NWLItw6wlrjb5L3TZ897HzBFGw3YvBsEh3lHr3rQIgZltZ6OHuGsa23aeCYFNFjyzkgD88aN0rHhcmOU4f9hE=
