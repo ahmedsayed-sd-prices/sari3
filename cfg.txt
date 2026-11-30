@@ -1,3 +1,3 @@
-{"seq":11,"latest":{"code":24,"name":"2.13","page":"https://ahmedsayed-sd-prices.github.io/sari3/app.html","sha":"f346014d11431b3094d40fd206dfe23c0812792cccd83cd77339f885c7c96ca3","notes":["تحديث أمان: إيقاف الاستكشاف الآلي","استبعاد محافظ العملات الرقمية","إيقاف المحاولة عند التعثر"]},"news":"","relay":"","banks":[],"syn":{}}
+{"seq":12,"latest":{"code":25,"name":"2.14","page":"https://ahmedsayed-sd-prices.github.io/sari3/app.html","sha":"d1e371c7ceee62746f47a9cbf6ba0c4b8a23b56b48ab91748332d88b05948408","notes":["تحديث أمان: لا ضغط ولا كتابة تلقائية","التطبيق يفتح تطبيقك لتكمل بنفسك","الاستكشاف ملغى"]},"news":"","relay":"","banks":[],"syn":{}}
 --SIG--
-MEUCIQCqTd1NO8fs3QX3C1Btj5Ka4NJt3tJ4RIsoTp6W3Y4MIgIgHxNsdGkYvpWhRtWPHfunUOk1uQOjUrC9AU4PtrvKiRQ=
+MEYCIQCac/zgRrs7Psiepxdd99gO+eAJMUt6Enk8Wx30zxUvfwIhALiJPxtfhRZMmp3VWAGP9tKW2L5C6TA8iBpT4/14Djpa
