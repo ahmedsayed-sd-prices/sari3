@@ -1,3 +1,3 @@
-{"seq":12,"latest":{"code":25,"name":"2.14","page":"https://ahmedsayed-sd-prices.github.io/sari3/app.html","sha":"d1e371c7ceee62746f47a9cbf6ba0c4b8a23b56b48ab91748332d88b05948408","notes":["تحديث أمان: لا ضغط ولا كتابة تلقائية","التطبيق يفتح تطبيقك لتكمل بنفسك","الاستكشاف ملغى"]},"news":"","relay":"","banks":[],"syn":{}}
+{"seq":13,"latest":{"code":26,"name":"2.15","page":"https://ahmedsayed-sd-prices.github.io/sari3/app.html","sha":"67e096cc13b58d311724d85855d7278d9454122c2e4471e1aee39e45ef7e663e","notes":["تحديث أمان: لا ضغط ولا كتابة تلقائية","إزالة أكواد USSD غير المؤكدة","تجريبي وغير جاهز لعمليات مالية"]},"news":"","relay":"","banks":[],"syn":{}}
 --SIG--
-MEYCIQCac/zgRrs7Psiepxdd99gO+eAJMUt6Enk8Wx30zxUvfwIhALiJPxtfhRZMmp3VWAGP9tKW2L5C6TA8iBpT4/14Djpa
+MEUCIQDdt3tZRo0hc1sMzRpBI9NrdGXo5S45V7GatB3CzwdrAwIgJMNFSRZAz6Bip/zXQdI5vQy18VmGFiPojaq/xVlF3pk=
