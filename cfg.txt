@@ -1,3 +1,3 @@
-{"seq":4,"latest":{"code":17,"name":"2.6","page":"https://ahmedsayed-sd-prices.github.io/sari3/app.html","sha":"09caa9bb6f33a0bd051067baf07637ec8db72a967ee5703d98e697a17824b0f8","notes":["فحص التحديثات عند كل فتح","كارت تحديث جاهز أعلى الشاشة فوراً","التعلّم التلقائي من 2.5"]},"news":"","relay":"","banks":[],"syn":{}}
+{"seq":5,"latest":{"code":18,"name":"2.7","page":"https://ahmedsayed-sd-prices.github.io/sari3/app.html","sha":"faf67215d242ac6848e63a97e129d03bcdddc843a18d0db749196489684b42d8","notes":["تنفيذ أسرع","حذف شاشات التعلّم، التعلّم داخلي تلقائي","فحص التحديث عند كل فتح"]},"news":"","relay":"","banks":[],"syn":{}}
 --SIG--
-MEYCIQDLVBpRSM1DJfT18QeOP3Q/HEa4GfLceTVUv7oOt1XWdAIhANqXQmc2SPaGFOAQlUWA+n7P4NYGfRZpuaz634ApUxvf
+MEQCIBrL2KqbvsqjZN8XMlZuQvbeEua9KfRKHay9YrWbLqj5AiB/I2kg6K6+qk9cYptQyrcj7+rh0YlePKLsxHB6yTI3QQ==
