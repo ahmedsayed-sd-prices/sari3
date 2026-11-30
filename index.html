@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b6e4f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>سريع</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f3f5f4;color:#16231d;padding-bottom:70px}
+header{background:#0b6e4f;color:#fff;padding:14px 16px;font-size:20px;font-weight:700}
+main{padding:12px;max-width:560px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}
+h3{margin:0 0 8px}label{display:block;margin:8px 0 4px;font-size:14px;color:#456}
+input,select,textarea{width:100%;padding:11px;border:1px solid #bcc9c3;border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
+button{font-family:inherit;font-size:16px;border:0;border-radius:10px;padding:12px 14px;background:#0b6e4f;color:#fff;cursor:pointer}
+button.sec{background:#e1ebe6;color:#0b6e4f}button.bad{background:#b3261e}button.big{width:100%;padding:16px;font-size:18px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.app{border:2px solid #dfe8e3;border-radius:12px;padding:10px;margin:8px 0}.app.best{border-color:#0b6e4f;background:#eef8f3}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#e1ebe6;color:#0b6e4f;margin-inline-start:6px}
+.small{font-size:13px;color:#566}.warn{background:#fff6e0;border:1px solid #f0d58a;border-radius:10px;padding:10px;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}
+nav button{flex:1;background:none;color:#456;border-radius:0;padding:14px 4px;font-size:14px}nav button.on{color:#0b6e4f;font-weight:700;border-top:3px solid #0b6e4f}
+.timer{font-size:48px;text-align:center;font-weight:700;color:#0b6e4f;margin:8px 0}
+.token{font-size:22px;letter-spacing:2px;text-align:center;direction:ltr;background:#eef8f3;padding:12px;border-radius:10px;word-break:break-all}
+.hide{display:none}
+</style></head><body>
+<header>⚡ سريع <span class="small" style="color:#cfe">تطبيقاتك، أسرع طريق</span></header>
+<main id="m"></main>
+<nav><button data-t="go" class="on">طلب</button><button data-t="apps">تطبيقاتي</button><button data-t="stats">القياسات</button><button data-t="info">حدود</button></nav>
+<script>
+const K='sari3.v1';
+const SERVICES=['كهرباء','رصيد','باقة إنترنت','تحويل','فاتورة/أخرى'];
+const DEF={apps:[
+ {id:'bankak',name:'بنكك',pkg:'com.mode.bok.ui',ussd:'',services:['كهرباء','رصيد','باقة إنترنت','تحويل','فاتورة/أخرى']},
+ {id:'cashi',name:'كاشي',pkg:'com.alsoug.cashi',ussd:'',services:['كهرباء','رصيد','باقة إنترنت','تحويل']}],
+ runs:[],active:null,seen:2};
+let S=load();
+function load(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){return DEF}}
+function save(){localStorage.setItem(K,JSON.stringify(S))}
+const $=s=>document.querySelector(s),m=$('#m');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tab='go',form={service:'كهرباء',amount:'',ref:''};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+function stats(appId,service){
+ const r=S.runs.filter(x=>x.app===appId&&x.service===service).slice(-20);
+ if(!r.length)return null;
+ const ok=r.filter(x=>x.ok),rate=ok.length/r.length;
+ if(!ok.length)return{n:r.length,rate:0,med:null,score:Infinity};
+ const t=ok.map(x=>x.ms).sort((a,b)=>a-b),med=t[Math.floor((t.length-1)/2)];
+ return{n:r.length,rate,med,score:med/rate};
+}
+function rank(service){
+ const L=S.apps.filter(a=>a.services.includes(service)).map(a=>({a,s:stats(a.id,service)}));
+ const meas=L.filter(x=>x.s&&x.s.med!=null).sort((x,y)=>x.s.score-y.s.score);
+ const rest=L.filter(x=>!x.s||x.s.med==null);
+ return meas.concat(rest);
+}
+const fmt=ms=>ms>=60000?Math.floor(ms/60000)+' د '+Math.round(ms%60000/1000)+' ث':(ms/1000).toFixed(1)+' ث';
+function ussdUrl(code,f){let c=code.replace(/\{amount\}/g,f.amount).replace(/\{ref\}/g,f.ref);return 'tel:'+c.replace(/#/g,'%23')}
+function appUrl(a){return 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+a.pkg+';end'}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){}}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ if(S.active){return renderActive()}
+ ({go:renderGo,apps:renderApps,stats:renderStats,info:renderInfo})[tab]();
+}
+function renderGo(){
+ const R=rank(form.service);
+ m.innerHTML=`<div class="card"><h3>شنو داير؟</h3>
+ <label>الخدمة</label><select id="sv">${SERVICES.map(s=>`<option ${s===form.service?'selected':''}>${s}</option>`).join('')}</select>
+ <label>المبلغ</label><input id="am" inputmode="numeric" value="${esc(form.amount)}" placeholder="مثلاً 5000">
+ <label>رقم العداد / الهاتف / المرجع</label><input id="rf" inputmode="numeric" value="${esc(form.ref)}"></div>
+ <div class="card"><h3>الأسرع لهذه الخدمة</h3>${R.length?R.map((x,i)=>`<div class="app ${i===0?'best':''}"><div class="row"><div><b>${esc(x.a.name)}</b>${i===0&&x.s?'<span class="tag">الأسرع</span>':''}
+ <div class="small">${x.s&&x.s.med!=null?`الوسيط ${fmt(x.s.med)} • نجاح ${Math.round(x.s.rate*100)}% • ${x.s.n} محاولة`:'لا توجد قياسات بعد، جرّبه'}</div></div>
+ <button data-go="${x.a.id}" style="flex:0 0 auto">ابدأ</button></div></div>`).join(''):'<p class="small">ما في تطبيق مربوط لهذه الخدمة. أضف من «تطبيقاتي».</p>'}</div>
+ <p class="small">عند «ابدأ» ينسخ التطبيق المرجع ويفتح تطبيقك ويشغّل العدّاد. ارجع هنا وسجّل النتيجة.</p>`;
+ $('#sv').onchange=e=>{form.service=e.target.value;form.amount=$('#am').value;form.ref=$('#rf').value;renderGo()};
+ $('#am').oninput=e=>form.amount=e.target.value;$('#rf').oninput=e=>form.ref=e.target.value;
+ m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
+}
+function start(id){
+ const a=S.apps.find(x=>x.id===id);
+ if(!form.amount&&form.service!=='فاتورة/أخرى'){alert('اكتب المبلغ أولاً');return}
+ S.active={app:id,service:form.service,amount:form.amount,ref:form.ref,t0:Date.now(),tried:(S.active&&S.active.tried)||[]};save();
+ copy(form.ref||form.amount);
+ render();
+ const url=a.ussd?ussdUrl(a.ussd,form):appUrl(a);
+ setTimeout(()=>{location.href=url},150);
+}
+let tick;
+function renderActive(){
+ const A=S.active,a=S.apps.find(x=>x.id===A.app)||{name:'؟'};
+ const next=rank(A.service).filter(x=>x.a.id!==A.app&&!(A.tried||[]).includes(x.a.id))[0];
+ m.innerHTML=`<div class="card"><h3>${esc(A.service)} عبر ${esc(a.name)}</h3><div class="timer" id="tm">0.0</div>
+ <div class="small">المبلغ: ${esc(A.amount)} • المرجع: ${esc(A.ref||'-')} (منسوخ)</div>
+ <div class="row" style="margin-top:8px"><button class="sec" id="cr">انسخ المرجع</button><button class="sec" id="ca">انسخ المبلغ</button><button class="sec" id="re">افتح التطبيق</button></div></div>
+ <div class="card"><label>ألصق رسالة التأكيد (اختياري، لاستخراج الرقم/التوكن)</label><textarea id="sms" rows="3"></textarea><div id="tok"></div></div>
+ <button class="big" id="ok">تم ✅</button><div style="height:8px"></div>
+ <button class="big bad" id="no">فشل ❌</button>
+ ${next?`<div style="height:8px"></div><button class="big sec" id="nx">فشل، جرّب ${esc(next.a.name)}</button>`:''}
+ <div style="height:8px"></div><button class="sec" id="cn" style="width:100%">إلغاء بدون تسجيل</button>`;
+ const upd=()=>{const e=$('#tm');if(e)e.textContent=fmt(Date.now()-A.t0)};clearInterval(tick);tick=setInterval(upd,200);upd();
+ $('#cr').onclick=()=>copy(A.ref);$('#ca').onclick=()=>copy(A.amount);
+ $('#re').onclick=()=>{location.href=a.ussd?ussdUrl(a.ussd,A):appUrl(a)};
+ $('#sms').oninput=e=>{const t=e.target.value.replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660);const x=t.match(/\d(?:[\s-]?\d){11,}/);
+  $('#tok').innerHTML=x?`<div class="token" id="tk">${esc(x[0].replace(/\s+/g,''))}</div><button class="sec" style="width:100%;margin-top:6px" id="ct">انسخ</button>`:'';
+  if(x)$('#ct').onclick=()=>copy(x[0].replace(/\s+/g,''))};
+ const fin=ok=>{const ms=Date.now()-A.t0;S.runs.push({app:A.app,service:A.service,ms,ok,ts:Date.now()});S.runs=S.runs.slice(-500);return ms};
+ $('#ok').onclick=()=>{const ms=fin(true);S.active=null;save();clearInterval(tick);tab='stats';alert('تم: '+fmt(ms));render()};
+ $('#no').onclick=()=>{fin(false);S.active=null;save();clearInterval(tick);tab='go';render()};
+ if(next)$('#nx').onclick=()=>{fin(false);const tried=(A.tried||[]).concat(A.app);S.active=null;save();clearInterval(tick);form.amount=A.amount;form.ref=A.ref;form.service=A.service;S.active=null;start(next.a.id);S.active.tried=tried;save()};
+ $('#cn').onclick=()=>{S.active=null;save();clearInterval(tick);render()};
+}
+function renderApps(){
+ m.innerHTML=`<div class="card"><h3>تطبيقاتي المربوطة</h3><p class="small">«الربط» هنا معناه إنك تحدد التطبيق وكيف يفتح. التطبيق ما بيقدر يدخل حساباتك ولا بيحفظ كلمات سر أو PIN.</p>
+ ${S.apps.map(a=>`<div class="app"><b>${esc(a.name)}</b><div class="small">${a.ussd?'USSD: '+esc(a.ussd):'حزمة: '+esc(a.pkg)}<br>${esc(a.services.join('، '))}</div>
+ <div class="row" style="margin-top:6px"><button class="sec" data-ed="${a.id}">تعديل</button><button class="sec bad" style="color:#fff;background:#b3261e" data-del="${a.id}">حذف</button></div></div>`).join('')}
+ <button class="big" id="add">+ إضافة تطبيق أو كود USSD</button></div>
+ <div class="warn">لإضافة تطبيق: اسمه + معرّف الحزمة (الموجود في رابط متجر Play بعد id=). أو بدل ذلك USSD مثل <span dir="ltr">*123*{ref}*{amount}#</span> حيث {ref} و{amount} بتتعبى تلقائياً. الأكواد لازم تتأكد منها من مزود الخدمة، التطبيق ما بيخمنها.</div>`;
+ $('#add').onclick=()=>edit();m.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>edit(b.dataset.ed));
+ m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('حذف؟')){S.apps=S.apps.filter(a=>a.id!==b.dataset.del);save();renderApps()}});
+}
+function edit(id){
+ const a=S.apps.find(x=>x.id===id)||{id:'a'+Date.now(),name:'',pkg:'',ussd:'',services:[]};
+ m.innerHTML=`<div class="card"><h3>${id?'تعديل':'إضافة'}</h3><label>الاسم</label><input id="n" value="${esc(a.name)}">
+ <label>معرّف الحزمة (اختياري إذا USSD)</label><input id="p" dir="ltr" value="${esc(a.pkg)}">
+ <label>كود USSD (اختياري، أرقام و * و # و {ref} {amount})</label><input id="u" dir="ltr" value="${esc(a.ussd)}">
+ <label>الخدمات</label>${SERVICES.map(s=>`<label class="row" style="margin:2px 0"><input type="checkbox" style="flex:0 0 22px" value="${s}" ${a.services.includes(s)?'checked':''}><span>${s}</span></label>`).join('')}
+ <div class="row" style="margin-top:10px"><button id="sv">حفظ</button><button class="sec" id="cn">رجوع</button></div></div>`;
+ $('#cn').onclick=renderApps;
+ $('#sv').onclick=()=>{a.name=$('#n').value.trim();a.pkg=$('#p').value.trim().replace(/[^\w.]/g,'');a.ussd=$('#u').value.trim().replace(/[^0-9*#{}refamount]/g,'');
+  a.services=[...m.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);
+  if(!a.name||(!a.pkg&&!a.ussd)||!a.services.length){alert('الاسم + حزمة أو USSD + خدمة واحدة على الأقل');return}
+  if(!S.apps.includes(a)&&!id)S.apps.push(a);save();renderApps()};
+}
+function renderStats(){
+ const rows=SERVICES.map(sv=>{const R=rank(sv).filter(x=>x.s);return R.length?`<div class="card"><h3>${sv}</h3>${R.map(x=>`<div class="row"><b>${esc(x.a.name)}</b><span class="small">${x.s.med!=null?fmt(x.s.med):'فشل'} • نجاح ${Math.round(x.s.rate*100)}% • ${x.s.n}</span></div>`).join('')}</div>`:''}).join('');
+ m.innerHTML=(rows||'<div class="card">لا قياسات بعد. كل عملية تسجّلها بتحسّن الترتيب.</div>')+
+ `<div class="card"><h3>النسخة الاحتياطية</h3><div class="row"><button class="sec" id="ex">تصدير</button><button class="sec" id="im">استيراد</button></div><p class="small">البيانات في تلفونك فقط.</p></div>`;
+ $('#ex').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='sari3-backup.json';l.click()};
+ $('#im').onclick=()=>{const i=document.createElement('input');i.type='file';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!Array.isArray(d.apps)||!Array.isArray(d.runs))throw 0;S=Object.assign({},DEF,d,{active:null});save();render()}catch(e){alert('ملف غير صالح')}};i.click()};
+}
+function renderInfo(){
+ m.innerHTML=`<div class="card"><h3>كيف يكسب صاحب التطبيق</h3>
+ <p>• <b>رسوم خدمة شفافة يدفعها المستخدم للتطبيق</b> (اشتراك شهري صغير أو رسم ثابت على الميزات المتقدمة)، تظهر قبل الدفع وبدون أي خصم خفي من مبالغ المعاملات. هذا ممكن بدون ترخيص لأن التطبيق ما بيلمس أموال المعاملات.</p>
+ <p>• <b>عمولة من مزودي الخدمة</b> (بنك، شركة كهرباء، شركة اتصالات) ممكنة فقط باتفاق وكالة رسمي معاهم. بدون اتفاق ما في عمولة، لأن المعاملة بتتم داخل تطبيق المزود وبحساب المستخدم، ولا يوجد شي يسجّل للمزود إنها جاءت منا.</p>
+ <p>• <b>ما هو غير ممكن بدون ترخيص من بنك السودان المركزي:</b> استلام أموال المستخدمين أو تحويلها أو الاحتفاظ بها، أو أخذ نسبة منها في الطريق.</p>
+ <p class="small">نسخة الدفع داخل التطبيق ما اتبنت. هذا تصميم فقط.</p></div>
+ <div class="card"><h3>شنو يعمل هذا التطبيق وشنو ما يعمل</h3>
+ <p>• يشتغل كله في تلفونك. ما في سيرفر ولا حساب عندنا.</p>
+ <p>• يرتب تطبيقاتك لكل خدمة حسب سرعتك الفعلية (وسيط آخر 20 عملية ÷ نسبة النجاح). القياسات من استخدامك أنت، مش تخمين.</p>
+ <p>• عملية بضغطة: ينسخ المرجع، يفتح التطبيق أو كود USSD، يشغّل العدّاد، وبعدين تسجّل النتيجة وتلصق رسالة التأكيد ليطلع لك التوكن.</p>
+ <p>• ما يخزّن كلمة سر ولا PIN ولا يقرأ رسائلك أو حساباتك.</p></div>
+ <div class="warn"><b>حدود صريحة:</b><br>
+ • أندرويد وبنكك وغيرها ما بتسمح لتطبيق من برا يضغط داخل تطبيق تاني من غير إذن. فآخر ضغطة (إدخال PIN وتأكيد) بتكون منك.<br>
+ • ما في واجهات رسمية لبنكك وغيرو، فما في «ربط حساب» حقيقي. الربط هو اختيار التطبيق فقط.<br>
+ • «فتح التطبيق مباشرة» يشتغل في كروم أندرويد. ما اتجرب في تلفون حقيقي بعد.<br>
+ • مساعد آلي بخاصية إمكانية الوصول (Accessibility) ممكن تقنياً في نسخة APK لاحقة: يقرأ شاشة تطبيق البنك ويضغط عنك. لكنه يحتاج إذن خطير، بعض البنوك تحجب التطبيقات أو الحسابات اللي تستخدمه، بيتكسر مع كل تحديث للواجهة، وبيقدر يرى كل شي على الشاشة بما فيها الـPIN. فما بنبنيه هسه، وما بنوصي بيه للمال.</div>`;
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.active)render()});
+render();
+</script></body></html>
