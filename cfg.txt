@@ -1,3 +1,3 @@
-{"seq":7,"latest":{"code":20,"name":"2.9","page":"https://ahmedsayed-sd-prices.github.io/sari3/app.html","sha":"d4a7aeea15bfbc8b99226daf2ca9d619018298264dae8f23a5e7663b4cc97fa2","notes":["مهل توقف أقصر وأسرع","تقرير أعطال مخفي بإذنك","سبب الوقوف بالعربي"]},"news":"","relay":"","banks":[],"syn":{}}
+{"seq":8,"latest":{"code":21,"name":"2.10","page":"https://ahmedsayed-sd-prices.github.io/sari3/app.html","sha":"b79a8b66d0c17cd00fa193b21653b58b04c84677fd5ea1da67330cc9af40d40e","notes":["كشف الخدمة غير المتصلة بدل الدوران","إزالة خيار تعلّم التطبيق من القائمة","رسالة واضحة بخطوات الإصلاح"]},"news":"","relay":"","banks":[],"syn":{}}
 --SIG--
-MEQCIFTZyqGzZbLVTQJGLoij78Klpy0WZhGILXhZdfma622fAiAS4Mg+6P3zGBGOqqqQbXm9dmW5r0Jz8+zYSd+5beS0xg==
+MEUCIQCPGH96W89ALb1u3kMni4/KdasSV486HLO0gyuQYuzX9AIgEC6SFDn68nMa1cRsJ8tfzf50WUmHZglizeU66UZcT8E=
